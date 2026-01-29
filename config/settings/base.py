@@ -202,6 +202,9 @@ SPECTACULAR_SETTINGS = {
         {'name': 'User Profile', 'description': 'User profile endpoints'},
         {'name': 'Users', 'description': 'User management endpoints'},
     ],
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,
+    },
 }
 
 # ============== CORS Settings ==============

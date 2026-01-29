@@ -76,7 +76,7 @@ class RegisterView(APIResponseMixin, APIView):
         )
 
         return self.created_response(
-            data=UserSerializer(user).data,
+            data=UserSerializer(user, context={'request': request}).data,
             message="Registration successful. Please check your email to verify your account."
         )
 
@@ -112,7 +112,7 @@ class LoginView(APIResponseMixin, APIView):
             data={
                 'access': result['access'],
                 'refresh': result['refresh'],
-                'user': UserSerializer(result['user']).data,
+                'user': UserSerializer(result['user'], context={'request': request}).data,
             },
             message="Login successful"
         )
@@ -162,7 +162,7 @@ class VerifyEmailView(APIResponseMixin, APIView):
         )
 
         return self.success_response(
-            data=UserSerializer(user).data,
+            data=UserSerializer(user, context={'request': request}).data,
             message="Email verified successfully"
         )
 
@@ -192,7 +192,7 @@ class VerifyEmailLinkView(APIResponseMixin, APIView):
         user = AuthService.verify_email_with_token(uidb64, token)
 
         return self.success_response(
-            data=UserSerializer(user).data,
+            data=UserSerializer(user, context={'request': request}).data,
             message="Email verified successfully"
         )
 
@@ -281,7 +281,7 @@ class OTPLoginView(APIResponseMixin, APIView):
             data={
                 'access': result['access'],
                 'refresh': result['refresh'],
-                'user': UserSerializer(result['user']).data,
+                'user': UserSerializer(result['user'], context={'request': request}).data,
             },
             message="Login successful"
         )
@@ -435,7 +435,7 @@ class UserProfileView(APIResponseMixin, APIView):
     @extend_schema(responses={200: UserSerializer})
     def get(self, request):
         return self.success_response(
-            data=UserSerializer(request.user).data,
+            data=UserSerializer(request.user, context={'request': request}).data,
             message="Profile retrieved successfully"
         )
 
@@ -453,7 +453,7 @@ class UserProfileView(APIResponseMixin, APIView):
         serializer.save()
 
         return self.success_response(
-            data=UserSerializer(request.user).data,
+            data=UserSerializer(request.user, context={'request': request}).data,
             message="Profile updated successfully"
         )
 
@@ -491,7 +491,7 @@ class AvatarUploadView(APIResponseMixin, APIView):
         user.save(update_fields=['avatar', 'updated_at'])
 
         return self.success_response(
-            data=UserSerializer(user).data,
+            data=UserSerializer(user, context={'request': request}).data,
             message="Avatar uploaded successfully"
         )
 
@@ -512,7 +512,7 @@ class AvatarUploadView(APIResponseMixin, APIView):
         user.delete_avatar()
 
         return self.success_response(
-            data=UserSerializer(user).data,
+            data=UserSerializer(user, context={'request': request}).data,
             message="Avatar deleted successfully"
         )
 
@@ -590,7 +590,7 @@ class GoogleAuthView(APIResponseMixin, APIView):
             data={
                 'access': result['access'],
                 'refresh': result['refresh'],
-                'user': UserSerializer(result['user']).data,
+                'user': UserSerializer(result['user'], context={'request': request}).data,
                 'is_new_user': result['is_new_user'],
             },
             message=message

@@ -28,7 +28,7 @@ class UserSerializer(serializers.ModelSerializer):
     """
     role = RoleSerializer(read_only=True)
     full_name = serializers.CharField(read_only=True)
-    avatar_url = serializers.URLField(read_only=True, allow_null=True)
+    avatar_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -43,14 +43,41 @@ class UserSerializer(serializers.ModelSerializer):
             'date_joined', 'created_at', 'updated_at'
         ]
 
+    def get_avatar_url(self, obj) -> str | None:
+        """Return full absolute avatar URL."""
+        if obj.avatar and hasattr(obj.avatar, 'url'):
+            url = obj.avatar.url
+            # S3 returns absolute URL, local storage returns relative
+            if url.startswith('http'):
+                return url
+            # Build absolute URL for local storage
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(url)
+            return url
+        return None
+
 
 class UserListSerializer(serializers.ModelSerializer):
     """Minimal serializer for user listings."""
-    avatar_url = serializers.URLField(read_only=True, allow_null=True)
+    avatar_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = ['id', 'email', 'first_name', 'last_name', 'avatar_url', 'is_email_verified']
+
+    def get_avatar_url(self, obj) -> str | None:
+        """Return full absolute avatar URL."""
+        if obj.avatar and hasattr(obj.avatar, 'url'):
+            url = obj.avatar.url
+            # S3 returns absolute URL, local storage returns relative
+            if url.startswith('http'):
+                return url
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(url)
+            return url
+        return None
 
 
 class RegisterSerializer(serializers.Serializer):

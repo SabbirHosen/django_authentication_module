@@ -9,7 +9,7 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext_lazy as _
 from django.utils.html import format_html
 from django.utils import timezone
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from .models import User, Role, OTP, UserSession
 
@@ -135,7 +135,7 @@ class RoleAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(
-            user_count=Count('users', filter=admin.models.Q(users__is_deleted=False))
+            user_count=Count('users', filter=Q(users__is_deleted=False))
         )
 
 
